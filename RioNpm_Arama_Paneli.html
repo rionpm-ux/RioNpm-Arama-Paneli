@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RioNpm Arama Paneli</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(145deg, #1f1f1f, #2d2d2d);
+      color: #e5e5e5;
+      max-width: 650px;
+      margin: 50px auto;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      text-align: center;
+      color: #b066ff; /* Mor vurgulu */
+      margin-bottom: 10px;
+    }
+
+    p {
+      text-align: center;
+      color: #bbb;
+      font-size: 15px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      margin-top: 15px;
+      margin-bottom: 20px;
+      padding: 12px;
+      font-size: 15px;
+      border: none;
+      border-radius: 12px;
+      background-color: #2a2a2a;
+      color: #fff;
+      resize: vertical;
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.4);
+    }
+
+    select, button {
+      font-size: 15px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      margin: 5px;
+      transition: 0.2s;
+    }
+
+    select {
+      background-color: #2a2a2a;
+      color: #e5e5e5;
+      cursor: pointer;
+      box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.3);
+    }
+
+    button {
+      background-color: #b066ff; /* Mor vurgulu */
+      color: #1f1f1f;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background-color: #c580ff;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 25px;
+    }
+
+    li {
+      margin: 10px 0;
+      background-color: #2e2e2e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+
+    li:hover {
+      background-color: #3a3a3a;
+    }
+
+    a {
+      text-decoration: none;
+      color: #b066ff;
+      font-weight: 500;
+    }
+
+    a:hover {
+      color: #c580ff;
+    }
+
+    #aiBox {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 12px;
+      background-color: #2a2a2a;
+      min-height: 80px;
+      font-size: 14px;
+      color: #fff;
+      overflow-y: auto;
+      box-shadow: inset 0 0 6px rgba(0,0,0,0.4);
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+    }
+
+    .logo {
+      display: block;
+      margin: 0 auto 10px auto;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: url('rionpm_logo.png') no-repeat center/cover;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo"></div>
+  <h2>RioNpm Arama Paneli</h2>
+  <p>Aramak istediğin kelimeleri alt alta yaz, siteyi seç ve <b>tek tıkla ara!</b></p>
+
+  <textarea id="inputList" placeholder="örnek:&#10;Red Dead Redemption 2&#10;Cyberpunk 2077&#10;GTA V"></textarea><br />
+
+  <label for="siteSelect">Site Seç:</label>
+  <select id="siteSelect">
+    <option value="https://www.google.com/search?q=">Google</option>
+    <option value="https://store.steampowered.com/search/?term=">Steam</option>
+    <option value="https://www.youtube.com/results?search_query=">YouTube</option>
+    <option value="https://www.amazon.com/s?k=">Amazon</option>
+    <option value="https://tr.wikipedia.org/wiki/">Vikipedi</option>
+  </select>
+
+  <button onclick="generateLinks()">🔗 Linkleri Oluştur</button>
+
+  <ul id="resultList"></ul>
+
+  <div id="aiBox">🤖 Yapay Zeka Asistanı: Buraya sorularını yazabilirsin (yerel, hazır yanıtlar)</div>
+
+  <footer>✨ Tasarım: RioNpm Arama Paneli</footer>
+
+  <script>
+    function generateLinks() {
+      const input = document.getElementById("inputList").value.trim();
+      const site = document.getElementById("siteSelect").value;
+      const lines = input.split(/\n+/);
+      const resultList = document.getElementById("resultList");
+      resultList.innerHTML = "";
+
+      if (!input) {
+        resultList.innerHTML = "<li>Lütfen en az bir kelime gir 😊</li>";
+        return;
+      }
+
+      lines.forEach(line => {
+        const searchTerm = encodeURIComponent(line.trim());
+        if (searchTerm.length > 0) {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = site + searchTerm;
+          a.target = "_blank";
+          a.textContent = `🔍 ${line}`;
+          li.appendChild(a);
+          resultList.appendChild(li);
+        }
+      });
+    }
+
+    // Kısa yol tuşu: Ctrl + Enter ile linkleri oluştur
+    document.addEventListener('keydown', function(e) {
+      if(e.ctrlKey && e.key === "Enter") {
+        generateLinks();
+      }
+    });
+
+    // Basit yerel AI örneği
+    const aiBox = document.getElementById('aiBox');
+    aiBox.addEventListener('click', function() {
+      const question = prompt("Sorunu yaz:");
+      if(question) {
+        let answer = "Üzgünüm, bu konuda bilgi yok 😊";
+        if(question.toLowerCase().includes("oyun")) answer = "Yerel AI: Bu oyun popüler ve çok oynanıyor!";
+        else if(question.toLowerCase().includes("film")) answer = "Yerel AI: Bu filmi izlemek eğlenceli olabilir.";
+        aiBox.textContent = "🤖 Yapay Zeka Asistanı: " + answer;
+      }
+    });
+  </script>
+</body>
+</html>
